@@ -1,0 +1,14 @@
+{
+  "name": "briefready",
+  "version": "1.0.0",
+  "description": "BriefReady: Proof-Carrying Brief — From vague client requests to verified project requirements",
+  "main": "server.js",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0 <25.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/briefready.test.js"
+  }
+}

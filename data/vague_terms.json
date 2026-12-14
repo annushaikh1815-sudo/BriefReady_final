@@ -1,0 +1,109 @@
+{
+  "terms": [
+    {
+      "term": "ASAP",
+      "category": "deadline",
+      "question": "What exact date must the project be live?",
+      "reason": "Sets the plan",
+      "blocking": true
+    },
+    {
+      "term": "soon",
+      "category": "deadline",
+      "question": "What exact target launch date are you aiming for?",
+      "reason": "Sets the plan",
+      "blocking": true
+    },
+    {
+      "term": "as soon as possible",
+      "category": "deadline",
+      "question": "What exact date must the project be live?",
+      "reason": "Sets the plan",
+      "blocking": true
+    },
+    {
+      "term": "quickly",
+      "category": "deadline",
+      "question": "What specific deadline or launch date do you need?",
+      "reason": "Sets the plan",
+      "blocking": true
+    },
+    {
+      "term": "urgent",
+      "category": "deadline",
+      "question": "What is the hard deadline date?",
+      "reason": "Sets the plan",
+      "blocking": true
+    },
+    {
+      "term": "modern",
+      "category": "design",
+      "question": "Which example websites match the look you want?",
+      "reason": "Guides design",
+      "blocking": false
+    },
+    {
+      "term": "clean",
+      "category": "design",
+      "question": "Which reference sites or visual styles do you mean by clean?",
+      "reason": "Guides design",
+      "blocking": false
+    },
+    {
+      "term": "nice",
+      "category": "design",
+      "question": "What specific visual style, colours, or example sites do you prefer?",
+      "reason": "Guides design",
+      "blocking": false
+    },
+    {
+      "term": "professional",
+      "category": "design",
+      "question": "Can you share 2-3 example sites that represent the professional look you want?",
+      "reason": "Guides design",
+      "blocking": false
+    },
+    {
+      "term": "user-friendly",
+      "category": "design",
+      "question": "Which user flows or reference apps feel easiest to use for your audience?",
+      "reason": "Guides design",
+      "blocking": false
+    },
+    {
+      "term": "simple",
+      "category": "scope",
+      "question": "Which exact pages and features must be in the first version?",
+      "reason": "Sets the scope",
+      "blocking": true
+    },
+    {
+      "term": "etc.",
+      "category": "scope",
+      "question": "Can you list the exact remaining items instead of 'etc.'?",
+      "reason": "Sets the scope",
+      "blocking": true
+    },
+    {
+      "term": "and more",
+      "category": "scope",
+      "question": "What specific additional features are included in 'and more'?",
+      "reason": "Sets the scope",
+      "blocking": true
+    },
+    {
+      "term": "fast",
+      "category": "constraints",
+      "question": "Are there specific performance targets or hosting constraints?",
+      "reason": "Clarifies constraints",
+      "blocking": false
+    },
+    {
+      "term": "affordable",
+      "category": "constraints",
+      "question": "What is your target budget range for this project?",
+      "reason": "Sets budget expectations",
+      "blocking": false
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "defaultHourlyRate": 75,
+  "fallbackRule": {
+    "effort": [5, 8],
+    "shiftDays": 1,
+    "dependsOn": ["pages"],
+    "affects": ["Pages", "Definition of done", "Deadline"]
+  },
+  "rules": [
+    {
+      "id": "order-tracking",
+      "label": "Order Tracking",
+      "pattern": "order\\s+tracking",
+      "effort": [10, 16],
+      "shiftDays": 3,
+      "dependsOn": ["customer login", "customer payments", "pages"],
+      "affects": ["Pages", "Definition of done", "Deadline"]
+    },
+    {
+      "id": "subscriptions",
+      "label": "Subscriptions / Recurring Billing",
+      "pattern": "subscription|recurring",
+      "effort": [14, 22],
+      "shiftDays": 4,
+      "dependsOn": ["customer login", "customer payments", "payment methods"],
+      "affects": ["Customer login", "Payment methods", "Definition of done", "Deadline"]
+    },
+    {
+      "id": "auth-login",
+      "label": "Login / Client Portal / Auth",
+      "pattern": "login|portal|account|auth",
+      "effort": [10, 15],
+      "shiftDays": 2,
+      "dependsOn": ["pages", "constraints"],
+      "affects": ["Pages", "Security & Constraints", "Deadline"]
+    },
+    {
+      "id": "payments-checkout",
+      "label": "Payments / Checkout",
+      "pattern": "payment|checkout|stripe|paypal",
+      "effort": [12, 18],
+      "shiftDays": 3,
+      "dependsOn": ["payment methods", "pages"],
+      "affects": ["Payment methods", "Pages", "Definition of done", "Deadline"]
+    },
+    {
+      "id": "booking-calendar",
+      "label": "Appointment Booking / Calendar",
+      "pattern": "booking|appointment|calendar",
+      "effort": [10, 16],
+      "shiftDays": 3,
+      "dependsOn": ["pages", "contact form"],
+      "affects": ["Pages", "Team/Service profiles", "Deadline"]
+    },
+    {
+      "id": "catalog-gallery",
+      "label": "Product Catalog / Gallery",
+      "pattern": "gallery|catalog|browsing|product",
+      "effort": [6, 10],
+      "shiftDays": 2,
+      "dependsOn": ["content & photos owner", "pages"],
+      "affects": ["Content & photos owner", "Pages", "Deadline"]
+    },
+    {
+      "id": "admin-analytics",
+      "label": "Admin Dashboard / Analytics",
+      "pattern": "admin|dashboard|analytics|reporting",
+      "effort": [12, 20],
+      "shiftDays": 3,
+      "dependsOn": ["customer login", "pages"],
+      "affects": ["User roles & auth", "Pages", "Definition of done", "Deadline"]
+    },
+    {
+      "id": "api-integrations",
+      "label": "API / Webhook / CRM Integration",
+      "pattern": "api|webhook|crm|integration",
+      "effort": [10, 16],
+      "shiftDays": 3,
+      "dependsOn": ["constraints"],
+      "affects": ["External credentials & constraints", "Definition of done", "Deadline"]
+    },
+    {
+      "id": "i18n",
+      "label": "Multi-language / Localization",
+      "pattern": "multi[-\\s]language|i18n|localization",
+      "effort": [8, 14],
+      "shiftDays": 2,
+      "dependsOn": ["content & photos owner", "pages"],
+      "affects": ["All Pages", "Content & photos owner", "Deadline"]
+    },
+    {
+      "id": "notifications-search",
+      "label": "Notifications / Search / Uploads",
+      "pattern": "notification|email|sms|search|filter|upload",
+      "effort": [5, 9],
+      "shiftDays": 1,
+      "dependsOn": ["pages"],
+      "affects": ["Pages", "Definition of done", "Deadline"]
+    }
+  ]
+}

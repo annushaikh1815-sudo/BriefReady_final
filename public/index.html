@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BriefReady — Proof-Carrying Brief</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+      </div>
+      <div>
+        <h1>BriefReady</h1>
+        <p class="subtitle">Proof-carrying project briefs</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="select-wrap">
+        <label for="project-select" class="sr-only">Saved briefs</label>
+        <select id="project-select" aria-label="Saved briefs"></select>
+      </div>
+      <button id="new-brief-btn" class="btn btn-primary-soft" type="button">+ New Brief</button>
+      <button id="share-client-btn" class="btn btn-secondary btn-sm" type="button" hidden>Share with Client</button>
+      <button id="delete-brief-btn" class="btn btn-danger-ghost" type="button" hidden>Delete</button>
+      <button id="settings-btn" class="btn btn-icon" type="button" aria-label="Settings and notifications" title="Settings &amp; Webhooks">⚙</button>
+      <button id="theme-toggle-btn" class="btn btn-icon" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">
+        <span id="theme-icon">☀</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 7-Step Progress Bar -->
+  <nav class="workflow-bar" aria-label="End-to-end workflow">
+    <ol id="workflow-steps" class="workflow-steps">
+      <li data-step="1" class="active"><span class="step-num">1</span><span class="step-text">Paste</span></li>
+      <li data-step="2"><span class="step-num">2</span><span class="step-text">Verify Quotes</span></li>
+      <li data-step="3"><span class="step-num">3</span><span class="step-text">Review</span></li>
+      <li data-step="4"><span class="step-num">4</span><span class="step-text">Questions</span></li>
+      <li data-step="5"><span class="step-num">5</span><span class="step-text">Client Reply</span></li>
+      <li data-step="6"><span class="step-num">6</span><span class="step-text">Approve</span></li>
+      <li data-step="7"><span class="step-num">7</span><span class="step-text">Track Changes</span></li>
+    </ol>
+  </nav>
+
+  <main class="container">
+    <!-- Step 1: Clean Centered Intake View -->
+    <section id="paste-section" class="intake-wrapper">
+      <div class="card intake-card">
+        <div class="intake-hero">
+          <span class="eyebrow">No proof, no promise</span>
+          <h2>Turn a vague client message into a verified brief</h2>
+          <p class="hero-desc">
+            Every confirmed point is backed by an exact quote from your client. Every gap becomes a prioritised question.
+          </p>
+        </div>
+
+        <div class="sample-pills-wrap">
+          <span class="sample-label">Try an example:</span>
+          <div id="sample-pills" class="sample-pills"></div>
+        </div>
+
+        <div class="input-group">
+          <label for="request-input" class="sr-only">Client message</label>
+          <textarea
+            id="request-input"
+            rows="5"
+            placeholder="Paste a client email, Slack, or WhatsApp message here..."
+          ></textarea>
+        </div>
+
+        <div class="intake-footer">
+          <div class="privacy-pill">
+            <span class="dot"></span>
+            <span id="ai-mode-label">Checking mode...</span>
+            <span class="muted-sep">•</span>
+            <span>Remove personal details before pasting</span>
+          </div>
+
+          <div class="intake-cta">
+            <details class="advanced-toggle">
+              <summary>Test options</summary>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="simulate-ai-fail" />
+                Simulate AI outage (verify fallback)
+              </label>
+            </details>
+            <button id="extract-btn" class="btn btn-primary btn-lg" type="button">
+              Extract &amp; Verify Quotes
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active 3-Column Workspace -->
+    <section id="workspace-section" class="workspace-grid" hidden>
+      <!-- Left Pane: Source Ledger & Direct Reply Composer -->
+      <article class="card pane pane-left" aria-label="Original wording and client messages">
+        <div class="pane-header">
+          <div>
+            <h2>Client Ledger</h2>
+            <p class="hint">Click any requirement to highlight its exact proof</p>
+          </div>
+        </div>
+
+        <div id="messages-list" class="messages-list"></div>
+
+        <!-- Inline Reply / Post-Approval Composer right inside the message thread -->
+        <div class="composer-box">
+          <div class="composer-header">
+            <h3 id="composer-title">Paste Client Reply</h3>
+            <button id="fill-sample-reply-btn" class="btn-link" type="button">Use sample reply</button>
+          </div>
+          <p id="composer-hint" class="hint">Updates open points and preserves old wording in history.</p>
+          <textarea id="reply-input" rows="3" placeholder="Paste the client's reply here..."></textarea>
+          <div class="composer-actions">
+            <button id="submit-reply-btn" class="btn btn-primary btn-sm" type="button">
+              Apply Client Message
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Center Pane: Requirements Review & Passport -->
+      <article class="card pane pane-center" aria-label="Requirements review">
+        <div class="pane-header">
+          <div>
+            <h2>Requirements</h2>
+            <p class="hint">Every point is verified against the client's exact words</p>
+          </div>
+        </div>
+
+        <div id="state-filters" class="filter-chips" role="group" aria-label="Filter by state">
+          <button class="chip active" data-filter="ALL" type="button">All</button>
+          <button class="chip" data-filter="Confirmed" type="button">Confirmed</button>
+          <button class="chip" data-filter="Unclear" type="button">Unclear</button>
+          <button class="chip" data-filter="Missing" type="button">Missing</button>
+          <button class="chip" data-filter="User note" type="button">User note</button>
+          <button class="chip" data-filter="Excluded" type="button">Excluded</button>
+        </div>
+
+        <div id="contradictions-box" class="contradictions-box" hidden>
+          <div class="contradictions-header">
+            <strong>Contradictions Detected</strong>
+            <span class="hint">Resolve conflicting client statements</span>
+          </div>
+          <div id="contradictions-list" class="contradictions-list"></div>
+        </div>
+
+        <div id="requirements-list" class="requirements-list"></div>
+
+        <!-- Requirement Passport -->
+        <div id="passport-panel" class="passport-panel" hidden>
+          <div class="passport-top">
+            <h3>Requirement Passport</h3>
+            <span id="passport-state-pill" class="state-pill"></span>
+          </div>
+          <dl id="passport-details" class="passport-grid"></dl>
+
+          <div class="passport-actions">
+            <button id="edit-req-btn" class="btn btn-secondary btn-sm" type="button">Edit as User note</button>
+            <label class="inline-label">
+              Label:
+              <select id="correct-label-select">
+                <option value="Confirmed">Confirmed</option>
+                <option value="Unclear">Unclear</option>
+                <option value="Missing">Missing</option>
+                <option value="Excluded">Excluded</option>
+                <option value="User note">User note</option>
+              </select>
+            </label>
+          </div>
+
+          <form id="edit-req-form" class="edit-form" hidden>
+            <label for="edit-req-value">Your note (marked as User note — not client-confirmed without a quote):</label>
+            <input id="edit-req-value" type="text" required />
+            <div class="edit-form-buttons">
+              <button type="submit" class="btn btn-primary btn-sm">Save User note</button>
+              <button type="button" id="cancel-edit-btn" class="btn btn-secondary btn-sm">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </article>
+
+      <!-- Right Pane: Readiness Gate, Scope Alerts, Outputs & Versions -->
+      <aside class="card pane pane-right" aria-label="Brief readiness and outputs">
+        <!-- Readiness Gate & Score -->
+        <div id="readiness-box" class="readiness-box">
+          <div class="readiness-header">
+            <div class="readiness-status">
+              <span id="readiness-badge" class="badge badge-not-ready">Status: NOT READY</span>
+              <span id="readiness-score-pill" class="score-pill">0% Score</span>
+              <span id="version-badge" class="version-badge" hidden>Approved v1</span>
+              <span id="signoff-badge" class="signoff-badge" hidden>Signed by Client</span>
+            </div>
+            <button id="approve-btn" class="btn btn-success btn-sm" type="button">Approve Brief</button>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="readiness-progress" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div id="readiness-breakdown" class="readiness-breakdown"></div>
+          <ul id="blockers-list" class="blockers-list"></ul>
+        </div>
+
+        <!-- Scope Change Alerts (Post-Approval) -->
+        <div id="change-alerts-box" class="change-alerts-box" hidden>
+          <div class="alerts-header">
+            <h3>Scope Change Alerts</h3>
+            <span class="hint">Post-approval updates require your confirmation</span>
+          </div>
+          <div id="change-alerts-list"></div>
+        </div>
+
+        <!-- Quick Copy & Export Bar -->
+        <div class="copy-bar">
+          <button id="copy-brief-btn" class="btn btn-secondary btn-sm" type="button">Copy Brief</button>
+          <button id="copy-checklist-btn" class="btn btn-secondary btn-sm" type="button">Copy Checklist</button>
+          <button id="copy-questions-btn" class="btn btn-secondary btn-sm" type="button">Copy Questions</button>
+          <button id="export-md-btn" class="btn btn-primary-soft btn-sm" type="button">Export .md</button>
+        </div>
+
+        <!-- Clean Output Tabs -->
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="brief" role="tab" aria-selected="true" type="button">Brief</button>
+          <button class="tab" data-tab="checklist" role="tab" aria-selected="false" type="button">Checklist</button>
+          <button class="tab" data-tab="questions" role="tab" aria-selected="false" type="button">Questions <span id="q-count-badge" class="tab-badge">0</span></button>
+          <button class="tab" data-tab="impact" role="tab" aria-selected="false" type="button">Impact &amp; Graph</button>
+          <button class="tab" data-tab="versions" role="tab" aria-selected="false" type="button">Versions <span id="v-count-badge" class="tab-badge">0</span></button>
+          <button class="tab" data-tab="activity" role="tab" aria-selected="false" type="button">Activity</button>
+          <button class="tab" data-tab="testing" role="tab" aria-selected="false" type="button">Testing <span id="t-count-badge" class="tab-badge">0/5</span></button>
+        </div>
+
+        <div id="tab-brief" class="tab-panel active" role="tabpanel">
+          <table class="brief-table">
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Content</th>
+                <th>State</th>
+              </tr>
+            </thead>
+            <tbody id="brief-table-body"></tbody>
+          </table>
+        </div>
+
+        <div id="tab-checklist" class="tab-panel" role="tabpanel" hidden>
+          <ul id="checklist-items" class="checklist-items"></ul>
+        </div>
+
+        <div id="tab-questions" class="tab-panel" role="tabpanel" hidden>
+          <div id="questions-empty" class="empty-state" hidden>
+            All blocking and design questions are resolved.
+          </div>
+          <div id="questions-round-1-wrap">
+            <h4>First Round (Prioritised)</h4>
+            <ol id="questions-round-1" class="questions-list"></ol>
+          </div>
+          <div id="questions-round-2-wrap" hidden>
+            <h4>Second Round (Budget &amp; Platform)</h4>
+            <ol id="questions-round-2" class="questions-list"></ol>
+          </div>
+        </div>
+
+        <div id="tab-impact" class="tab-panel" role="tabpanel" hidden>
+          <div class="impact-toolbar">
+            <div class="rate-control">
+              <label for="currency-select" class="sr-only">Currency</label>
+              <select id="currency-select" aria-label="Currency">
+                <option value="USD">USD ($)</option>
+                <option value="INR">INR (₹)</option>
+              </select>
+              <label for="hourly-rate-input">Rate/hr:</label>
+              <input id="hourly-rate-input" type="number" min="10" max="50000" value="75" />
+              <button id="save-rate-btn" class="btn btn-secondary btn-sm" type="button">Save</button>
+            </div>
+            <span class="hint">Click a node to inspect dependencies</span>
+          </div>
+
+          <div id="dependency-graph-wrap" class="dependency-graph-wrap"></div>
+          <div id="graph-node-info" class="graph-node-info hint">Select any node in the graph to highlight its upstream &amp; downstream impact.</div>
+
+          <div class="simulator-box">
+            <h4>What-If Scope Simulator</h4>
+            <div class="simulator-row">
+              <select id="sim-change-type" aria-label="Change type">
+                <option value="ADDED">Add feature</option>
+                <option value="CHANGED">Change scope</option>
+                <option value="REMOVED">Remove feature</option>
+              </select>
+              <input id="sim-title-input" type="text" placeholder="e.g. Order tracking or Customer login" />
+              <button id="sim-run-btn" class="btn btn-primary btn-sm" type="button">Simulate</button>
+            </div>
+            <div id="sim-result" class="sim-result" hidden></div>
+          </div>
+        </div>
+
+        <div id="tab-versions" class="tab-panel" role="tabpanel" hidden>
+          <p class="hint">Earlier approved versions stay locked when new changes are accepted.</p>
+          <div id="versions-list" class="versions-list"></div>
+        </div>
+
+        <div id="tab-activity" class="tab-panel" role="tabpanel" hidden>
+          <p class="hint">Full audit trail of client replies, approvals, and scope changes.</p>
+          <div id="activity-list" class="activity-list"></div>
+        </div>
+
+        <div id="tab-testing" class="tab-panel" role="tabpanel" hidden>
+          <div class="testing-summary-card">
+            <div class="testing-summary-top">
+              <strong>5-User Real Testing Tracker</strong>
+              <span id="testing-progress-label" class="score-pill">0 / 5 Tested</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="testing-progress-bar" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="testing-metrics" class="readiness-breakdown"></div>
+          </div>
+
+          <form id="feedback-form" class="feedback-form">
+            <div class="feedback-row">
+              <input id="fb-name" type="text" placeholder="Tester name (e.g. Alex)" required />
+              <input id="fb-role" type="text" placeholder="Role (e.g. Client, PM)" />
+            </div>
+            <div class="feedback-row">
+              <label class="inline-label">Rating:
+                <select id="fb-rating">
+                  <option value="5">★★★★★ (5/5)</option>
+                  <option value="4">★★★★☆ (4/5)</option>
+                  <option value="3">★★★☆☆ (3/5)</option>
+                  <option value="2">★★☆☆☆ (2/5)</option>
+                  <option value="1">★☆☆☆☆ (1/5)</option>
+                </select>
+              </label>
+              <label class="inline-label">Clarity:
+                <select id="fb-clarity">
+                  <option value="5">5 - Very Clear</option>
+                  <option value="4">4 - Clear</option>
+                  <option value="3">3 - Okay</option>
+                  <option value="2">2 - Confusing</option>
+                  <option value="1">1 - Unclear</option>
+                </select>
+              </label>
+              <label class="checkbox-inline">
+                <input id="fb-completed" type="checkbox" checked />
+                Completed task
+              </label>
+            </div>
+            <textarea id="fb-notes" rows="2" placeholder="What worked well? What confused the user?"></textarea>
+            <button type="submit" class="btn btn-primary btn-sm">Record User Test</button>
+          </form>
+
+          <div id="feedback-list" class="activity-list"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Settings & Webhooks Modal -->
+    <div id="settings-modal" class="modal-backdrop" hidden>
+      <div class="card modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+        <div class="modal-header">
+          <h3 id="settings-modal-title">Settings &amp; Integrations</h3>
+          <button id="close-settings-modal-btn" class="btn btn-icon" type="button" aria-label="Close">✕</button>
+        </div>
+
+        <div class="settings-section">
+          <h4>Gemini AI Extraction</h4>
+          <p id="settings-ai-status" class="hint">Checking AI status...</p>
+          <div class="share-url-row">
+            <input id="settings-ai-key" type="password" placeholder="Optional: Paste GEMINI_API_KEY" />
+            <button id="save-ai-key-btn" class="btn btn-primary btn-sm" type="button">Apply</button>
+          </div>
+        </div>
+
+        <div id="settings-webhook-section" class="settings-section" hidden>
+          <h4>Webhook Notifications (Slack / Discord / Zapier)</h4>
+          <p class="hint">Automatically notifies when this brief is approved, signed off, or a scope change is flagged.</p>
+          <div class="share-url-row">
+            <input id="settings-webhook-url" type="url" placeholder="https://hooks.slack.com/services/..." />
+            <button id="save-webhook-btn" class="btn btn-primary btn-sm" type="button">Save</button>
+          </div>
+          <div class="modal-actions">
+            <button id="test-webhook-btn" class="btn btn-secondary btn-sm" type="button">Send Test Notification</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h4>Scope Estimate Rules (JSON)</h4>
+          <p class="hint">Customize default hourly rate, effort hours, and timeline shift rules.</p>
+          <textarea id="settings-estimates-json" rows="5" spellcheck="false" style="font-family: monospace; font-size: 0.76rem;"></textarea>
+          <div class="modal-actions" style="margin-top: 0.4rem;">
+            <button id="save-estimates-btn" class="btn btn-primary btn-sm" type="button">Save Estimate Rules</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h4>Security &amp; Persistence</h4>
+          <p id="settings-security-status" class="hint"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Share Link Modal -->
+    <div id="share-modal" class="modal-backdrop" hidden>
+      <div class="card modal-card" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+        <div class="modal-header">
+          <h3 id="share-modal-title">Client Collaboration &amp; Sign-Off Link</h3>
+          <button id="close-share-modal-btn" class="btn btn-icon" type="button" aria-label="Close">✕</button>
+        </div>
+        <p class="hint">Share this link with your client so they can answer open questions directly and digitally sign off on the brief.</p>
+        <p id="share-expiry-status" class="hint"></p>
+        <div class="share-url-row">
+          <input id="share-url-input" type="text" readonly />
+          <button id="copy-share-url-btn" class="btn btn-primary btn-sm" type="button">Copy Link</button>
+        </div>
+        <div class="modal-actions" style="justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+          <div style="display: flex; gap: 0.4rem;">
+            <button id="regenerate-share-btn" class="btn btn-secondary btn-sm" type="button">Regenerate Link</button>
+            <button id="revoke-share-btn" class="btn btn-danger-ghost btn-sm" type="button">Revoke Link</button>
+          </div>
+          <a id="open-client-view-link" class="btn btn-secondary btn-sm" href="#">Preview Client View →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Client Collaboration Portal View (?client=TOKEN) -->
+    <section id="client-portal-section" class="client-portal" hidden>
+      <div class="card client-portal-card">
+        <div class="client-portal-top">
+          <div>
+            <span class="eyebrow">Client Review &amp; Sign-Off</span>
+            <h2 id="cp-project-title">Project Brief</h2>
+          </div>
+          <div class="client-portal-badges">
+            <span id="cp-readiness-badge" class="badge badge-not-ready">NOT READY</span>
+            <span id="cp-score-pill" class="score-pill">0% Score</span>
+            <a href="/" class="btn btn-secondary btn-sm">← PM Workspace</a>
+          </div>
+        </div>
+
+        <div id="cp-signoff-banner" class="cp-signoff-banner" hidden></div>
+
+        <div class="cp-grid">
+          <div>
+            <h3>Verified Project Scope</h3>
+            <table class="brief-table">
+              <thead>
+                <tr><th>Field</th><th>Details</th><th>Status</th></tr>
+              </thead>
+              <tbody id="cp-brief-body"></tbody>
+            </table>
+          </div>
+
+          <div>
+            <h3>Open Questions for You</h3>
+            <div id="cp-questions-empty" class="empty-state" hidden>All questions are resolved! Ready for your sign-off.</div>
+            <ol id="cp-questions-list" class="questions-list"></ol>
+
+            <div class="cp-reply-box">
+              <label for="cp-reply-input"><strong>Reply to Clarify</strong></label>
+              <textarea id="cp-reply-input" rows="3" placeholder="Type your answers here (e.g., Launch by 15 January, use Stripe and PayPal...)"></textarea>
+              <button id="cp-submit-reply-btn" class="btn btn-primary btn-sm" type="button">Send Reply</button>
+            </div>
+
+            <div class="cp-signoff-box">
+              <h3>Approve &amp; Sign Off</h3>
+              <p id="cp-signoff-hint" class="hint">Once all open questions are resolved, enter your name to digitally approve this brief.</p>
+              <input id="cp-signoff-name" type="text" placeholder="Your full name (e.g. Sarah Chen)" />
+              <input id="cp-signoff-note" type="text" placeholder="Optional approval note" />
+              <button id="cp-signoff-btn" class="btn btn-success btn-sm" type="button">Approve &amp; Sign Off Brief</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
